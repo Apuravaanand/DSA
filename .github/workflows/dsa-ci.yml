@@ -1,0 +1,31 @@
+name: DSA Pipeline (CI)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-solutions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check compiler availability
+        run: g++ --version
+
+      - name: Compile C++ files
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          files=(**/*.cpp)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C++ files yet."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "Building $f..."
+            g++ -std=c++17 -O2 -Wall -Wextra -Werror "$f" -o /tmp/sol_bin
+          done
